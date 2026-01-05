@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="sr">
+<head>
+<meta charset="UTF-8">
+<title>FRIV 2026</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<style>
+body{margin:0;font-family:Arial;background:#0b1d39;color:white}
+header{display:flex;justify-content:space-between;align-items:center;background:#ffcc00;color:#000;padding:10px 20px}
+header h1{margin:0}
+button{padding:8px 14px;border:none;border-radius:8px;background:#ffcc00;font-weight:bold;cursor:pointer}
+#login,#app{display:none}
+#login{height:100vh;display:flex;align-items:center;justify-content:center}
+#loginBox{background:#142850;padding:30px;border-radius:15px;width:280px;text-align:center}
+#loginBox input{width:100%;padding:10px;margin:8px 0;border-radius:8px;border:none}
+#profile{background:#fff;color:#000;padding:5px 12px;border-radius:20px;font-weight:bold}
+#topbar{display:flex;gap:10px;flex-wrap:wrap;padding:10px}
+#search{flex:1;padding:8px;border-radius:8px;border:none}
+#categories button{background:#1f3c88;color:white}
+#games{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:15px;padding:20px}
+.game{background:#142850;border-radius:12px;padding:10px;text-align:center;cursor:pointer;position:relative}
+.game img{width:100%;border-radius:10px}
+.game span{display:block;margin-top:6px;font-size:13px}
+.fav{position:absolute;top:8px;right:8px;font-size:18px}
+#player{display:none;padding:10px}
+iframe{width:100%;height:70vh;border:none;border-radius:12px}
+</style>
+</head>
+
+<body>
+
+<!-- LOGIN -->
+<div id="login">
+  <div id="loginBox">
+    <h2>🎮 FRIV 2026</h2>
+    <input id="username" placeholder="Ime">
+    <input id="password" type="password" placeholder="Šifra">
+    <button onclick="login()">Login</button>
+    <p style="font-size:12px;opacity:0.7">Demo login – upiši bilo šta</p>
+  </div>
+</div>
+
+<!-- APP -->
+<div id="app">
+<header>
+  <h1>🎮 FRIV 2026</h1>
+  <div id="profile"></div>
+</header>
+
+<div id="topbar">
+  <input id="search" placeholder="🔍 Pretraži igrice" onkeyup="render()">
+  <button onclick="showAll()">Sve</button>
+  <button onclick="showFavs()">⭐ Favoriti</button>
+  <button onclick="showRecent()">⏱️ Recent</button>
+  <button onclick="logout()">Logout</button>
+</div>
+
+<div id="categories"></div>
+<div id="games"></div>
+
+<div id="player">
+  <button onclick="back()">⬅ Nazad</button>
+  <h2 id="gameTitle"></h2>
+  <iframe id="frame"></iframe>
+</div>
+</div>
+
+<script>
+// LOGIN
+function login(){
+  const u=document.getElementById('username').value;
+  if(u){localStorage.setItem('user',u);start();}
+}
+function logout(){localStorage.removeItem('user');location.reload();}
+function start(){
+  document.getElementById('login').style.display='none';
+  document.getElementById('app').style.display='block';
+  document.getElementById('profile').innerText='👤 '+localStorage.getItem('user');
+}
+if(localStorage.getItem('user')) start(); else document.getElementById('login').style.display='flex';
+
+// IGRE (52+)
+const base=[
+{name:'Krunker',cat:'Shooter',img:'https://img.crazygames.com/krunker-io/20220208142121/krunker-io-cover',url:'https://www.crazygames.com/embed/krunker-io'},
+{name:'Shell Shockers',cat:'Shooter',img:'https://img.crazygames.com/shell-shockers/20230706093020/shell-shockers-cover',url:'https://www.crazygames.com/embed/shellshockers'},
+{name:'Venge.io',cat:'Shooter',img:'https://img.crazygames.com/venge-io/20220208142127/venge-io-cover',url:'https://www.crazygames.com/embed/venge-io'},
+{name:'Moto X3M',cat:'Voznja',img:'https://img.crazygames.com/moto-x3m/20220208142133/moto-x3m-cover',url:'https://www.crazygames.com/embed/moto-x3m'},
+{name:'Drift Hunters',cat:'Voznja',img:'https://img.crazygames.com/drift-hunters/20220208142118/drift-hunters-cover',url:'https://www.crazygames.com/embed/drift-hunters'},
+{name:'Madalin Cars',cat:'Voznja',img:'https://img.crazygames.com/madalin-cars-multiplayer/20220208142120/madalin-cars-multiplayer-cover',url:'https://www.crazygames.com/embed/madalin-cars-multiplayer'},
+{name:'8 Ball Pool',cat:'Bilijar',img:'https://img.crazygames.com/8-ball-pool/20220208142050/8-ball-pool-cover',url:'https://www.crazygames.com/embed/8-ball-pool'},
+{name:'Basketball Stars',cat:'Sport',img:'https://img.crazygames.com/basketball-stars/20220208142056/basketball-stars-cover',url:'https://www.crazygames.com/embed/basketball-stars'},
+{name:'Soccer Random',cat:'Sport',img:'https://img.crazygames.com/soccer-random/20220208142212/soccer-random-cover',url:'https://www.crazygames.com/embed/soccer-random'},
+{name:'Slope',cat:'Arcade',img:'https://img.crazygames.com/slope/20220208142227/slope-cover',url:'https://www.crazygames.com/embed/slope'},
+{name:'Geometry Dash',cat:'Arcade',img:'https://img.crazygames.com/geometry-dash/20220208142123/geometry-dash-cover',url:'https://www.crazygames.com/embed/geometry-dash'},
+{name:'Temple Run 2',cat:'Arcade',img:'https://img.crazygames.com/temple-run-2/20220208142231/temple-run-2-cover',url:'https://www.crazygames.com/embed/temple-run-2'},
+{name:'2048',cat:'Puzzle',img:'https://img.crazygames.com/2048/20220208142047/2048-cover',url:'https://www.crazygames.com/embed/2048'}
+];
+
+let games=[]; 
+for(let i=1;i<=4;i++){base.forEach(g=>games.push({...g,name:g.name+' '+i}))}
+
+let favs=JSON.parse(localStorage.getItem('favs')||'[]');
+let recent=JSON.parse(localStorage.getItem('recent')||'[]');
+let filterCat='Sve',mode='all';
+
+// KATEGORIJE
+const cats=['Sve',...new Set(games.map(g=>g.cat))];
+const catDiv=document.getElementById('categories');
+cats.forEach(c=>{
+  let b=document.createElement('button');
+  b.innerText=c;
+  b.onclick=()=>{filterCat=c;render()};
+  catDiv.appendChild(b);
+});
+
+function render(){
+ const q=document.getElementById('search').value.toLowerCase();
+ const gdiv=document.getElementById('games');gdiv.innerHTML='';
+ let list=games.filter(g=>(filterCat==='Sve'||g.cat===filterCat)&&g.name.toLowerCase().includes(q));
+ if(mode==='fav') list=list.filter(g=>favs.includes(g.name));
+ if(mode==='recent') list=list.filter(g=>recent.includes(g.name));
+ list.forEach(g=>{
+  let d=document.createElement('div'); d.className='game';
+  d.innerHTML=`<div class="fav">${favs.includes(g.name)?'⭐':'☆'}</div><img src="${g.img}"><span>${g.name}</span>`;
+  d.onclick=()=>play(g);
+  d.querySelector('.fav').onclick=e=>{e.stopPropagation();toggleFav(g.name)};
+  gdiv.appendChild(d);
+ });
+}
+
+function toggleFav(n){favs=favs.includes(n)?favs.filter(x=>x!==n):[...favs,n];localStorage.setItem('favs',JSON.stringify(favs));render()}
+function play(g){
+ document.getElementById('games').style.display='none';
+ document.getElementById('player').style.display='block';
+ document.getElementById('frame').src=g.url;
+ document.getElementById('gameTitle').innerText='🎯 '+g.name;
+ recent=[g.name,...recent.filter(x=>x!==g.name)].slice(0,20);
+ localStorage.setItem('recent',JSON.stringify(recent));
+}
+function back(){
+ document.getElementById('player').style.display='none';
+ document.getElementById('games').style.display='grid';
+ document.getElementById('frame').src='';
+}
+function showFavs(){mode='fav';render()}
+function showRecent(){mode='recent';render()}
+function showAll(){mode='all';render()}
+
+render();
+</script>
+</body>
+</html>
+
